@@ -1,0 +1,122 @@
+[
+  {
+    "id": "c_001",
+    "name": "#product-launch",
+    "team": "Product",
+    "members": 24,
+    "atmosphere": 71,
+    "alerts": 4,
+    "activity": 312,
+    "trend": -3.2
+  },
+  {
+    "id": "c_002",
+    "name": "#core-platform",
+    "team": "Engineering",
+    "members": 38,
+    "atmosphere": 64,
+    "alerts": 6,
+    "activity": 521,
+    "trend": -7.1
+  },
+  {
+    "id": "c_003",
+    "name": "#design-review",
+    "team": "Design",
+    "members": 14,
+    "atmosphere": 82,
+    "alerts": 2,
+    "activity": 188,
+    "trend": 2.4
+  },
+  {
+    "id": "c_004",
+    "name": "#growth",
+    "team": "Marketing",
+    "members": 18,
+    "atmosphere": 88,
+    "alerts": 1,
+    "activity": 244,
+    "trend": 5.6
+  },
+  {
+    "id": "c_005",
+    "name": "#backend",
+    "team": "Engineering",
+    "members": 22,
+    "atmosphere": 69,
+    "alerts": 5,
+    "activity": 402,
+    "trend": -1.8
+  },
+  {
+    "id": "c_006",
+    "name": "#frontend",
+    "team": "Engineering",
+    "members": 19,
+    "atmosphere": 75,
+    "alerts": 3,
+    "activity": 367,
+    "trend": 1.1
+  },
+  {
+    "id": "c_007",
+    "name": "#data-platform",
+    "team": "Data",
+    "members": 12,
+    "atmosphere": 73,
+    "alerts": 2,
+    "activity": 156,
+    "trend": -2.4
+  },
+  {
+    "id": "c_008",
+    "name": "#qa",
+    "team": "QA",
+    "members": 9,
+    "atmosphere": 84,
+    "alerts": 1,
+    "activity": 142,
+    "trend": 3.8
+  },
+  {
+    "id": "c_009",
+    "name": "#partners-sync",
+    "team": "BizDev",
+    "members": 16,
+    "atmosphere": 79,
+    "alerts": 2,
+    "activity": 98,
+    "trend": 0.6
+  },
+  {
+    "id": "c_010",
+    "name": "#hiring",
+    "team": "HR",
+    "members": 11,
+    "atmosphere": 81,
+    "alerts": 1,
+    "activity": 124,
+    "trend": 2.0
+  },
+  {
+    "id": "c_011",
+    "name": "#general",
+    "team": "Company",
+    "members": 412,
+    "atmosphere": 76,
+    "alerts": 3,
+    "activity": 689,
+    "trend": 0.9
+  },
+  {
+    "id": "c_012",
+    "name": "#leadership",
+    "team": "Leadership",
+    "members": 8,
+    "atmosphere": 86,
+    "alerts": 0,
+    "activity": 64,
+    "trend": 1.4
+  }
+]

@@ -1,0 +1,119 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { RouterLink } from 'vue-router'
+import {
+  LayoutDashboard,
+  MessagesSquare,
+  ShieldAlert,
+  Activity,
+  Settings,
+  Sparkles,
+  CircleDot,
+} from 'lucide-vue-next'
+import { useMockStore } from '@/stores/mock'
+
+const store = useMockStore()
+
+const nav = [
+  { to: '/', label: 'Dashboard', icon: LayoutDashboard, hint: 'Обзор' },
+  { to: '/chats', label: 'Chats', icon: MessagesSquare, hint: 'Чаты и команды' },
+  {
+    to: '/alerts',
+    label: 'Alerts',
+    icon: ShieldAlert,
+    hint: 'Инциденты и нарушения',
+  },
+  {
+    to: '/team-health',
+    label: 'Team Health',
+    icon: Activity,
+    hint: 'Метрики команды',
+  },
+  { to: '/settings', label: 'Settings', icon: Settings, hint: 'Правила и доступ' },
+]
+
+const alertsCount = computed(() => store.alerts.length)
+</script>
+
+<template>
+  <aside
+    class="hidden lg:flex flex-col w-[260px] shrink-0 border-r border-border bg-card/30 backdrop-blur-md sticky top-0 h-screen"
+  >
+    <div class="px-5 pt-6 pb-4">
+      <RouterLink to="/" class="flex items-center gap-2.5 group">
+        <span
+          class="relative inline-flex items-center justify-center size-9 rounded-xl bg-gradient-to-br from-primary/30 via-accent/25 to-primary/10 ring-1 ring-primary/30 shadow-[0_0_24px_-4px_var(--color-primary)]"
+        >
+          <Sparkles class="size-4 text-primary" />
+        </span>
+        <span class="flex flex-col leading-tight">
+          <span class="text-[15px] font-semibold tracking-tight">Pulse</span>
+          <span class="text-[11px] text-muted-foreground">atmosphere bot</span>
+        </span>
+      </RouterLink>
+    </div>
+
+    <nav class="px-3 mt-2 flex flex-col gap-0.5">
+      <RouterLink
+        v-for="item in nav"
+        :key="item.to"
+        :to="item.to"
+        v-slot="{ isActive }"
+      >
+        <span
+          :class="[
+            'group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all duration-200',
+            isActive
+              ? 'bg-secondary/70 text-foreground shadow-[inset_0_0_0_1px_oklch(1_0_0_/_6%)]'
+              : 'text-muted-foreground hover:bg-secondary/40 hover:text-foreground',
+          ]"
+        >
+          <span
+            v-if="isActive"
+            class="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-full bg-gradient-to-b from-primary to-accent shadow-[0_0_12px_var(--color-primary)]"
+          />
+          <component :is="item.icon" class="size-4 shrink-0" />
+          <span class="flex-1">{{ item.label }}</span>
+          <span
+            v-if="item.to === '/alerts' && alertsCount"
+            class="text-[10px] font-medium px-1.5 py-0.5 rounded-md bg-destructive/15 text-destructive"
+          >
+            {{ alertsCount }}
+          </span>
+        </span>
+      </RouterLink>
+    </nav>
+
+    <div class="mt-auto px-4 pb-5 pt-4 space-y-3">
+      <div
+        class="rounded-xl border border-border bg-card/60 p-3 text-xs text-muted-foreground space-y-2"
+      >
+        <div class="flex items-center justify-between">
+          <span class="font-medium text-foreground">Бот в работе</span>
+          <span class="flex items-center gap-1.5">
+            <span class="relative flex size-2">
+              <span
+                class="absolute inset-0 rounded-full bg-success animate-ping opacity-60"
+              />
+              <span class="relative size-2 rounded-full bg-success" />
+            </span>
+          </span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span>Чатов</span>
+          <span class="text-foreground tabular">{{ store.chats.length }}</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span>Сообщений / 24ч</span>
+          <span class="text-foreground tabular">3 419</span>
+        </div>
+      </div>
+      <div
+        class="flex items-center gap-2 text-[11px] text-muted-foreground/80 px-1"
+      >
+        <CircleDot class="size-3 text-success" />
+        <span>v0.1.0 · MVP</span>
+      </div>
+    </div>
+  </aside>
+</template>
