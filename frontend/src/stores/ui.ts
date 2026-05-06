@@ -18,6 +18,7 @@ const PERIOD_LABEL: Record<Period, string> = {
 
 export const useUiStore = defineStore('ui', () => {
   const period = ref<Period>('30d')
+  const sidebarOpen = ref(false)
 
   const days = computed(() => PERIOD_DAYS[period.value])
   const label = computed(() => PERIOD_LABEL[period.value])
@@ -26,7 +27,28 @@ export const useUiStore = defineStore('ui', () => {
     period.value = p
   }
 
-  return { period, days, label, setPeriod }
+  function openSidebar() {
+    sidebarOpen.value = true
+  }
+
+  function closeSidebar() {
+    sidebarOpen.value = false
+  }
+
+  function toggleSidebar() {
+    sidebarOpen.value = !sidebarOpen.value
+  }
+
+  return {
+    period,
+    days,
+    label,
+    setPeriod,
+    sidebarOpen,
+    openSidebar,
+    closeSidebar,
+    toggleSidebar,
+  }
 })
 
 export { PERIOD_DAYS, PERIOD_LABEL }

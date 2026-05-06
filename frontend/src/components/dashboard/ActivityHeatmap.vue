@@ -40,8 +40,8 @@ function tone(value: number) {
 </script>
 
 <template>
-  <div class="relative">
-    <div class="grid grid-cols-[28px_1fr] gap-2">
+  <div class="relative -mx-2 sm:mx-0 overflow-x-auto scrollbar-thin">
+    <div class="grid grid-cols-[28px_1fr] gap-2 min-w-[480px] px-2 sm:px-0 sm:min-w-0">
       <div class="flex flex-col gap-1 pt-5">
         <div
           v-for="d in days"

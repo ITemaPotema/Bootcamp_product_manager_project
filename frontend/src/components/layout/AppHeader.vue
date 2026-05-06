@@ -8,6 +8,7 @@ import {
   ChevronDown,
   LogOut,
   UserRound,
+  Menu,
 } from 'lucide-vue-next'
 import {
   Avatar,
@@ -42,18 +43,30 @@ function logout() {
   <header
     class="sticky top-0 z-30 border-b border-border bg-background/70 backdrop-blur-xl"
   >
-    <div class="flex items-center gap-3 h-16 px-4 md:px-6">
-      <div class="relative w-full max-w-[280px] md:max-w-[340px] shrink-0">
+    <div class="flex items-center gap-2 sm:gap-3 h-16 px-3 sm:px-4 md:px-6">
+      <Button
+        variant="outline"
+        size="icon"
+        class="md:hidden shrink-0"
+        @click="ui.openSidebar()"
+        aria-label="Открыть меню"
+      >
+        <Menu class="size-4" />
+      </Button>
+
+      <div
+        class="relative w-full max-w-[260px] md:max-w-[340px] shrink hidden sm:block"
+      >
         <Search
           class="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground"
         />
         <input
           type="text"
           placeholder="Найти чат, человека, инцидент…"
-          class="w-full h-9 pl-9 pr-16 bg-card/60 border border-border rounded-lg text-sm placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-ring/60 focus:border-transparent transition"
+          class="w-full h-9 pl-9 pr-12 sm:pr-16 bg-card/60 border border-border rounded-lg text-sm placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-ring/60 focus:border-transparent transition"
         />
         <span
-          class="absolute right-2 top-1/2 -translate-y-1/2 hidden sm:inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md border border-border bg-secondary/60 text-[10px] text-muted-foreground"
+          class="absolute right-2 top-1/2 -translate-y-1/2 hidden md:inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md border border-border bg-secondary/60 text-[10px] text-muted-foreground"
         >
           <Command class="size-2.5" />
           K
@@ -61,7 +74,7 @@ function logout() {
       </div>
 
       <div
-        class="hidden sm:flex items-center rounded-lg border border-border bg-card/60 p-0.5 text-xs shrink-0 mx-auto"
+        class="flex items-center rounded-lg border border-border bg-card/60 p-0.5 text-[11px] sm:text-xs shrink-0 mx-auto md:mx-auto"
       >
         <button
           v-for="p in periods"
@@ -69,7 +82,7 @@ function logout() {
           type="button"
           @click="ui.setPeriod(p.id)"
           :class="[
-            'px-2.5 py-1 rounded-md transition-colors tabular',
+            'px-2 sm:px-2.5 py-1 rounded-md transition-colors tabular',
             ui.period === p.id
               ? 'bg-secondary text-foreground shadow-[inset_0_0_0_1px_oklch(1_0_0_/_6%)]'
               : 'text-muted-foreground hover:text-foreground',
@@ -91,7 +104,7 @@ function logout() {
           type="button"
           @click="menuOpen = !menuOpen"
           :class="[
-            'flex items-center gap-2.5 pl-2 pr-2 ml-1 h-10 rounded-lg border border-transparent transition-colors cursor-pointer',
+            'flex items-center gap-2 sm:gap-2.5 pl-1.5 sm:pl-2 pr-1.5 sm:pr-2 ml-0 sm:ml-1 h-10 rounded-lg border border-transparent transition-colors cursor-pointer',
             menuOpen
               ? 'bg-secondary/60 border-border'
               : 'hover:bg-secondary/40',
@@ -104,7 +117,7 @@ function logout() {
               {{ auth.initials || '··' }}
             </AvatarFallback>
           </Avatar>
-          <div class="hidden md:flex flex-col leading-tight items-start">
+          <div class="hidden lg:flex flex-col leading-tight items-start">
             <span class="text-sm font-medium max-w-[140px] truncate">
               {{ auth.shortName || 'Гость' }}
             </span>
@@ -114,7 +127,7 @@ function logout() {
           </div>
           <ChevronDown
             :class="[
-              'hidden md:block size-3.5 text-muted-foreground transition-transform',
+              'hidden lg:block size-3.5 text-muted-foreground transition-transform',
               menuOpen && 'rotate-180',
             ]"
           />

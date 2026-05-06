@@ -18,11 +18,7 @@ import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
 
-const open = computed({
-  get: () => !auth.isAuthenticated,
-  set: () => {},
-})
-
+const isOpen = computed(() => !auth.isAuthenticated)
 const form = reactive({ name: '' })
 const error = ref<string | null>(null)
 
@@ -47,7 +43,7 @@ function submit() {
 </script>
 
 <template>
-  <Dialog :open="open" :modal="true">
+  <Dialog v-if="isOpen" :open="true" :modal="true">
     <DialogContent
       :trapFocus="true"
       :closeOnEscape="false"

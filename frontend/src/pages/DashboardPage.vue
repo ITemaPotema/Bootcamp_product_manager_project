@@ -84,7 +84,7 @@ function exportSnapshot() {
       </template>
     </PageHeading>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+    <div class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
       <div class="appear delay-50">
         <KpiCard
           label="Atmosphere score"

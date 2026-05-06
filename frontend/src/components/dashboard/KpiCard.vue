@@ -50,15 +50,15 @@ const toneColor = computed(() => {
 </script>
 
 <template>
-  <Card class="p-5 group hover:border-border/80">
-    <div class="flex items-start justify-between gap-4 mb-4">
-      <div class="space-y-1">
-        <p class="text-xs uppercase tracking-wider text-muted-foreground/80">
+  <Card class="p-4 sm:p-5 group hover:border-border/80">
+    <div class="flex items-start justify-between flex-wrap gap-2 sm:gap-3 mb-3 sm:mb-4">
+      <div class="space-y-1 min-w-0">
+        <p class="text-[10px] sm:text-xs uppercase tracking-wider text-muted-foreground/80 truncate">
           {{ label }}
         </p>
         <div class="flex items-baseline gap-1.5">
           <span
-            class="text-[28px] font-semibold tracking-tight tabular leading-none"
+            class="text-[22px] sm:text-[28px] font-semibold tracking-tight tabular leading-none"
           >
             {{ formatNumber(value) }}
           </span>
@@ -73,7 +73,7 @@ const toneColor = computed(() => {
       <span
         :class="
           cn(
-            'inline-flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-full tabular',
+            'inline-flex items-center gap-1 text-[10px] sm:text-xs font-medium px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-full tabular shrink-0',
             positive
               ? 'bg-success/15 text-success'
               : 'bg-destructive/15 text-destructive',
