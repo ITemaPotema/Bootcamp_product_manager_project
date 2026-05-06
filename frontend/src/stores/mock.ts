@@ -1,9 +1,15 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 
-import metricsJson from '@/data/metrics.json'
-import alertsJson from '@/data/alerts.json'
-import chatsJson from '@/data/chats.json'
+import {
+  generateAlerts,
+  generateChats,
+  generateMetrics,
+  randFloat,
+  randInt,
+  range,
+} from '@/lib/random'
+import { useUiStore } from '@/stores/ui'
 
 import type {
   Alert,
@@ -12,31 +18,52 @@ import type {
   ChatRow,
   HeatmapCell,
   MetricsBundle,
+  NewChatPayload,
+  Period,
   SentimentPoint,
   TeamScore,
 } from '@/types'
 
-function seededRandom(seed: number) {
-  let state = seed
-  return () => {
-    state = (state * 9301 + 49297) % 233280
-    return state / 233280
-  }
-}
-
-function generateSentiment(days = 30): SentimentPoint[] {
-  const rand = seededRandom(42)
+function generateSentiment(period: Period): SentimentPoint[] {
   const out: SentimentPoint[] = []
   const now = Date.now()
-  for (let i = days - 1; i >= 0; i--) {
+
+  if (period === '24h') {
+    for (let h = 23; h >= 0; h--) {
+      const date = new Date(now - h * 60 * 60 * 1000)
+      const hour = date.getHours()
+      const dayBoost =
+        hour >= 9 && hour <= 19 ? 6 : hour >= 22 || hour <= 6 ? -8 : 0
+      const score = Math.max(
+        40,
+        Math.min(95, 70 + dayBoost + (Math.random() - 0.5) * 12),
+      )
+      const positive = Math.round(score * 0.65 + (Math.random() - 0.5) * 6)
+      const negative = Math.round((100 - score) * 0.45 + (Math.random() - 0.5) * 4)
+      const neutral = Math.max(0, 100 - positive - negative)
+      out.push({
+        date: date.toISOString(),
+        positive,
+        neutral,
+        negative,
+        score: Math.round(score * 10) / 10,
+      })
+    }
+    return out
+  }
+
+  const days =
+    period === '7d' ? 7 : period === '30d' ? 30 : period === '90d' ? 90 : 30
+  const stride = period === '90d' ? 1 : 1
+  const baseline = randInt(60, 78)
+  for (let i = days - 1; i >= 0; i -= stride) {
     const date = new Date(now - i * 24 * 60 * 60 * 1000)
-    const trend = 60 + Math.sin(i / 5) * 6 + (days - i) * 0.4
-    const noise = (rand() - 0.5) * 8
+    const trend = baseline + Math.sin(i / 5) * 6 + (days - i) * 0.15
+    const noise = (Math.random() - 0.5) * 10
     const score = Math.max(40, Math.min(95, trend + noise))
-    const total = 100
-    const positive = Math.round(score * 0.65 + (rand() - 0.5) * 5)
-    const negative = Math.round((100 - score) * 0.45 + (rand() - 0.5) * 4)
-    const neutral = Math.max(0, total - positive - negative)
+    const positive = Math.round(score * 0.65 + (Math.random() - 0.5) * 5)
+    const negative = Math.round((100 - score) * 0.45 + (Math.random() - 0.5) * 4)
+    const neutral = Math.max(0, 100 - positive - negative)
     out.push({
       date: date.toISOString().slice(0, 10),
       positive,
@@ -48,9 +75,31 @@ function generateSentiment(days = 30): SentimentPoint[] {
   return out
 }
 
-function generateHeatmap(): HeatmapCell[] {
-  const rand = seededRandom(7)
+function generateHeatmap(period: Period): HeatmapCell[] {
   const cells: HeatmapCell[] = []
+
+  if (period === '24h') {
+    for (let day = 0; day < 7; day++) {
+      for (let hour = 0; hour < 24; hour++) {
+        const isToday = day === 6
+        const intensity = isToday ? 1.4 : 0.55
+        let base = 0
+        if (hour >= 9 && hour <= 19) base = 50 + Math.sin((hour - 9) / 2) * 20
+        else if (hour >= 7 && hour <= 22) base = 22
+        else base = 4
+        cells.push({
+          day,
+          hour,
+          value: Math.max(
+            0,
+            Math.round(base * intensity + (Math.random() - 0.5) * 16),
+          ),
+        })
+      }
+    }
+    return cells
+  }
+
   for (let day = 0; day < 7; day++) {
     const isWeekend = day >= 5
     for (let hour = 0; hour < 24; hour++) {
@@ -64,11 +113,13 @@ function generateHeatmap(): HeatmapCell[] {
         else if (hour >= 9 && hour <= 22) base = 14
         else base = 4
       }
-      const noise = (rand() - 0.5) * 18
+      const noise = (Math.random() - 0.5) * 18
+      const periodMultiplier =
+        period === '7d' ? 1 : period === '30d' ? 1.15 : 1.4
       cells.push({
         day,
         hour,
-        value: Math.max(0, Math.round(base + noise)),
+        value: Math.max(0, Math.round(base * periodMultiplier + noise)),
       })
     }
   }
@@ -76,19 +127,28 @@ function generateHeatmap(): HeatmapCell[] {
 }
 
 export const useMockStore = defineStore('mock', () => {
+  const ui = useUiStore()
   const loading = ref(true)
-  const metrics = ref<MetricsBundle>(metricsJson as MetricsBundle)
-  const alerts = ref<Alert[]>(alertsJson as Alert[])
-  const chats = ref<ChatRow[]>(chatsJson as ChatRow[])
-  const sentiment = ref<SentimentPoint[]>(generateSentiment(30))
-  const heatmap = ref<HeatmapCell[]>(generateHeatmap())
+
+  const initialChats = generateChats(12)
+  const metrics = ref<MetricsBundle>(generateMetrics())
+  const chats = ref<ChatRow[]>(initialChats)
+  const alerts = ref<Alert[]>(generateAlerts(initialChats, randInt(14, 22)))
+
+  const sentiment = computed<SentimentPoint[]>(() =>
+    generateSentiment(ui.period),
+  )
+  const heatmap = computed<HeatmapCell[]>(() => generateHeatmap(ui.period))
 
   setTimeout(() => {
     loading.value = false
-  }, 300)
+  }, 200)
 
   const teamScores = computed<TeamScore[]>(() => {
-    const teams = new Map<string, { total: number; count: number; alerts: number }>()
+    const teams = new Map<
+      string,
+      { total: number; count: number; alerts: number }
+    >()
     for (const chat of chats.value) {
       const cur = teams.get(chat.team) ?? { total: 0, count: 0, alerts: 0 }
       cur.total += chat.atmosphere
@@ -135,8 +195,42 @@ export const useMockStore = defineStore('mock', () => {
   )
 
   const topRiskChats = computed(() =>
-    [...chats.value].sort((a, b) => b.alerts - a.alerts || a.atmosphere - b.atmosphere).slice(0, 6),
+    [...chats.value]
+      .sort((a, b) => b.alerts - a.alerts || a.atmosphere - b.atmosphere)
+      .slice(0, 6),
   )
+
+  const teams = computed(() => {
+    const set = new Set<string>()
+    for (const c of chats.value) set.add(c.team)
+    return Array.from(set).sort()
+  })
+
+  function addChat(payload: NewChatPayload) {
+    const displayName = payload.name.startsWith('#')
+      ? payload.name
+      : `#${payload.name.replace(/^#+/, '')}`
+    chats.value = [
+      {
+        id: `c_${Math.random().toString(36).slice(2, 9)}`,
+        name: displayName,
+        team: payload.team,
+        members: payload.members,
+        atmosphere: randInt(70, 92),
+        alerts: 0,
+        activity: randInt(20, 80),
+        trend: randFloat(-2, 4, 1),
+      },
+      ...chats.value,
+    ]
+  }
+
+  function regenerate() {
+    const newChats = generateChats(12)
+    metrics.value = generateMetrics()
+    chats.value = newChats
+    alerts.value = generateAlerts(newChats, randInt(14, 22))
+  }
 
   return {
     loading,
@@ -149,5 +243,10 @@ export const useMockStore = defineStore('mock', () => {
     alertsBreakdown,
     recentAlerts,
     topRiskChats,
+    teams,
+    addChat,
+    regenerate,
   }
 })
+
+export { range }

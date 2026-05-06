@@ -72,3 +72,45 @@ export interface AlertBreakdownItem {
   type: AlertType
   count: number
 }
+
+export type Period = '24h' | '7d' | '30d' | '90d'
+
+export type ChatType = 'group' | 'supergroup' | 'channel'
+
+export interface NewChatPayload {
+  type: ChatType
+  name: string
+  username?: string
+  team: string
+  members: number
+}
+
+export type SettingsRuleType =
+  | 'NDA'
+  | 'Secrets'
+  | 'Burnout'
+  | 'Conflict'
+  | 'Toxic'
+  | 'Praise'
+  | 'Decision'
+  | 'Digest'
+
+export interface SettingsRule {
+  id: string
+  label: string
+  type: SettingsRuleType
+  severity: 'critical' | 'high' | 'medium' | 'info'
+  enabled: boolean
+}
+
+export interface SettingsChannel {
+  id: string
+  label: string
+  enabled: boolean
+}
+
+export type AiModel =
+  | 'gpt-4o-mini'
+  | 'claude-3.5-haiku'
+  | 'llama-3.1-70b'
+  | 'gemini-1.5-flash'

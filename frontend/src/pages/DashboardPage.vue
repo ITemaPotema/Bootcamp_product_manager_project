@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Sparkles, Download, Filter } from 'lucide-vue-next'
+import { Sparkles, Download, RefreshCw } from 'lucide-vue-next'
 
 import {
   Card,
@@ -22,10 +22,43 @@ import ActivityHeatmap from '@/components/dashboard/ActivityHeatmap.vue'
 import TopChatsTable from '@/components/dashboard/TopChatsTable.vue'
 
 import { useMockStore } from '@/stores/mock'
+import { useUiStore } from '@/stores/ui'
+import { useSettingsStore } from '@/stores/settings'
+import { downloadJSON, timestampSlug } from '@/lib/export'
 
 const store = useMockStore()
+const ui = useUiStore()
+const settings = useSettingsStore()
 
 const metrics = computed(() => store.metrics)
+
+const periodDescription = computed(() => {
+  switch (ui.period) {
+    case '24h':
+      return 'Доля позитивных и негативных сообщений + общий score за 24 часа'
+    case '7d':
+      return 'Доля позитивных и негативных сообщений + общий score за 7 дней'
+    case '90d':
+      return 'Доля позитивных и негативных сообщений + общий score за 90 дней'
+    default:
+      return 'Доля позитивных и негативных сообщений + общий score за 30 дней'
+  }
+})
+
+function exportSnapshot() {
+  downloadJSON(`pulse-export-${timestampSlug()}`, {
+    generatedAt: new Date().toISOString(),
+    period: ui.period,
+    metrics: store.metrics,
+    sentiment: store.sentiment,
+    chats: store.chats,
+    alerts: store.alerts,
+    heatmap: store.heatmap,
+    teamScores: store.teamScores,
+    alertsBreakdown: store.alertsBreakdown,
+    settings: settings.snapshot(),
+  })
+}
 </script>
 
 <template>
@@ -36,11 +69,11 @@ const metrics = computed(() => store.metrics)
       description="Совокупная картина по чатам компании. Бот следит за настроением, защищает NDA-данные и подсказывает менеджерам, где нужно вмешательство."
     >
       <template #actions>
-        <Button variant="outline" size="sm">
-          <Filter class="size-4" />
-          Фильтр
+        <Button variant="outline" size="sm" @click="store.regenerate()">
+          <RefreshCw class="size-4" />
+          Обновить
         </Button>
-        <Button variant="outline" size="sm">
+        <Button variant="outline" size="sm" @click="exportSnapshot">
           <Download class="size-4" />
           Экспорт
         </Button>
@@ -102,7 +135,7 @@ const metrics = computed(() => store.metrics)
           <div>
             <CardTitle>Sentiment dynamics</CardTitle>
             <CardDescription>
-              Доля позитивных и негативных сообщений + общий score за 30 дней
+              {{ periodDescription }}
             </CardDescription>
           </div>
           <div class="flex items-center gap-3 text-xs">
@@ -121,7 +154,7 @@ const metrics = computed(() => store.metrics)
           </div>
         </CardHeader>
         <CardContent>
-          <AtmosphereChart :data="store.sentiment" />
+          <AtmosphereChart :data="store.sentiment" :period="ui.period" />
         </CardContent>
       </Card>
 

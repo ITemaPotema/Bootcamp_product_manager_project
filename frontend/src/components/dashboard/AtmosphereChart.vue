@@ -9,13 +9,16 @@ import {
   VisTooltip,
 } from '@unovis/vue'
 
-import type { SentimentPoint } from '@/types'
+import type { Period, SentimentPoint } from '@/types'
 
 interface Props {
   data: SentimentPoint[]
+  period?: Period
 }
 
-const props = defineProps<Props>()
+const props = withDefaults(defineProps<Props>(), {
+  period: '30d',
+})
 
 interface Datum {
   index: number
@@ -44,17 +47,39 @@ const xTickFormat = (i: number) => {
   const point = series.value[Math.round(i)]
   if (!point) return ''
   const date = new Date(point.date)
+  if (props.period === '24h') {
+    return `${String(date.getHours()).padStart(2, '0')}:00`
+  }
+  if (props.period === '90d') {
+    return date.toLocaleDateString('ru-RU', { day: '2-digit', month: 'short' })
+  }
   return date.toLocaleDateString('ru-RU', { day: '2-digit', month: 'short' })
 }
+
+const xTickCount = computed(() => {
+  if (props.period === '24h') return 8
+  if (props.period === '7d') return 7
+  if (props.period === '30d') return 6
+  return 9
+})
 
 const yTickFormat = (v: number) => `${Math.abs(Math.round(v))}`
 
 const tooltipTemplate = (d: Datum) => {
-  const date = new Date(d.date).toLocaleDateString('ru-RU', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  })
+  const dt = new Date(d.date)
+  const date =
+    props.period === '24h'
+      ? dt.toLocaleString('ru-RU', {
+          day: '2-digit',
+          month: 'short',
+          hour: '2-digit',
+          minute: '2-digit',
+        })
+      : dt.toLocaleDateString('ru-RU', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+        })
   return `
     <div class="vis-tooltip-card">
       <div class="vis-tooltip-date">${date}</div>
@@ -102,7 +127,7 @@ const triggers = computed(() => ({
       <VisAxis
         type="x"
         :tickFormat="xTickFormat"
-        :numTicks="6"
+        :numTicks="xTickCount"
         :gridLine="false"
       />
       <VisAxis

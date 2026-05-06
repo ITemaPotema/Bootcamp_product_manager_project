@@ -2,6 +2,7 @@
 import { RouterView } from 'vue-router'
 import AppSidebar from './AppSidebar.vue'
 import AppHeader from './AppHeader.vue'
+import LoginDialog from '@/components/auth/LoginDialog.vue'
 import { TooltipProvider } from '@/components/ui/tooltip'
 </script>
 
@@ -11,15 +12,18 @@ import { TooltipProvider } from '@/components/ui/tooltip'
       <AppSidebar />
       <div class="flex-1 flex flex-col min-w-0">
         <AppHeader />
-        <main class="flex-1 px-6 py-6">
-          <RouterView v-slot="{ Component, route }">
-            <Transition name="fade" mode="out-in">
-              <component :is="Component" :key="route.path" />
-            </Transition>
-          </RouterView>
+        <main class="flex-1 px-4 md:px-6 py-6">
+          <div class="mx-auto w-full max-w-[1400px]">
+            <RouterView v-slot="{ Component, route }">
+              <Transition name="fade" mode="out-in">
+                <component :is="Component" :key="route.path" />
+              </Transition>
+            </RouterView>
+          </div>
         </main>
       </div>
     </div>
+    <LoginDialog />
   </TooltipProvider>
 </template>
 

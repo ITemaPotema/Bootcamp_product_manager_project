@@ -37,7 +37,7 @@ const alertsCount = computed(() => store.alerts.length)
 
 <template>
   <aside
-    class="hidden lg:flex flex-col w-[260px] shrink-0 border-r border-border bg-card/30 backdrop-blur-md sticky top-0 h-screen"
+    class="hidden md:flex flex-col w-[240px] lg:w-[260px] shrink-0 border-r border-border bg-card/30 backdrop-blur-md sticky top-0 h-screen"
   >
     <div class="px-5 pt-6 pb-4">
       <RouterLink to="/" class="flex items-center gap-2.5 group">
@@ -47,7 +47,7 @@ const alertsCount = computed(() => store.alerts.length)
           <Sparkles class="size-4 text-primary" />
         </span>
         <span class="flex flex-col leading-tight">
-          <span class="text-[15px] font-semibold tracking-tight">Pulse</span>
+          <span class="text-[15px] font-semibold tracking-tight">ПомогИИ</span>
           <span class="text-[11px] text-muted-foreground">atmosphere bot</span>
         </span>
       </RouterLink>

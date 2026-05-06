@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { Download } from 'lucide-vue-next'
 import {
   Card,
   CardContent,
@@ -12,6 +13,7 @@ import PageHeading from '@/components/PageHeading.vue'
 import AlertsFeed from '@/components/dashboard/AlertsFeed.vue'
 import AlertsBreakdown from '@/components/dashboard/AlertsBreakdown.vue'
 import { useMockStore } from '@/stores/mock'
+import { downloadJSON, timestampSlug } from '@/lib/export'
 import type { AlertType } from '@/types'
 
 const store = useMockStore()
@@ -33,6 +35,16 @@ const filters: { id: AlertType | 'all'; label: string }[] = [
   { id: 'praise', label: 'Похвала' },
   { id: 'decision', label: 'Решения' },
 ]
+
+function exportAlerts() {
+  downloadJSON(`pulse-alerts-${timestampSlug()}`, {
+    generatedAt: new Date().toISOString(),
+    filter: filter.value,
+    count: filtered.value.length,
+    breakdown: store.alertsBreakdown,
+    alerts: filtered.value,
+  })
+}
 </script>
 
 <template>
@@ -41,7 +53,14 @@ const filters: { id: AlertType | 'all'; label: string }[] = [
       eyebrow="Alerts"
       title="Лента инцидентов"
       description="Все события за последние 7 дней. NDA-утечки удаляются автоматически, остальные — на усмотрение менеджера."
-    />
+    >
+      <template #actions>
+        <Button variant="outline" size="sm" @click="exportAlerts">
+          <Download class="size-4" />
+          Экспорт
+        </Button>
+      </template>
+    </PageHeading>
 
     <div class="flex flex-wrap gap-2">
       <Button

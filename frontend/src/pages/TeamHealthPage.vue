@@ -12,8 +12,10 @@ import TeamScoreBar from '@/components/dashboard/TeamScoreBar.vue'
 import ActivityHeatmap from '@/components/dashboard/ActivityHeatmap.vue'
 import AtmosphereChart from '@/components/dashboard/AtmosphereChart.vue'
 import { useMockStore } from '@/stores/mock'
+import { useUiStore } from '@/stores/ui'
 
 const store = useMockStore()
+const ui = useUiStore()
 </script>
 
 <template>
@@ -91,7 +93,7 @@ const store = useMockStore()
         <CardDescription>30 дней. Score выше 70 — здоровая команда.</CardDescription>
       </CardHeader>
       <CardContent>
-        <AtmosphereChart :data="store.sentiment" />
+        <AtmosphereChart :data="store.sentiment" :period="ui.period" />
       </CardContent>
     </Card>
 
