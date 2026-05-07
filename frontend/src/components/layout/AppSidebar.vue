@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute } from 'vue-router'
 import {
   LayoutDashboard,
@@ -11,32 +12,32 @@ import {
   CircleDot,
   X,
 } from 'lucide-vue-next'
-import { useMockStore } from '@/stores/mock'
 import { useUiStore } from '@/stores/ui'
+import { useLiveStore } from '@/stores/live'
 
-const store = useMockStore()
+const live = useLiveStore()
 const ui = useUiStore()
 const route = useRoute()
+const { t } = useI18n()
 
 const nav = [
-  { to: '/', label: 'Dashboard', icon: LayoutDashboard, hint: 'Обзор' },
-  { to: '/chats', label: 'Chats', icon: MessagesSquare, hint: 'Чаты и команды' },
+  { to: '/', labelKey: 'nav.dashboard', icon: LayoutDashboard },
+  { to: '/chats', labelKey: 'nav.chats', icon: MessagesSquare },
   {
     to: '/alerts',
-    label: 'Alerts',
+    labelKey: 'nav.alerts',
     icon: ShieldAlert,
-    hint: 'Инциденты и нарушения',
   },
   {
     to: '/team-health',
-    label: 'Team Health',
+    labelKey: 'nav.teamHealth',
     icon: Activity,
-    hint: 'Метрики команды',
   },
-  { to: '/settings', label: 'Settings', icon: Settings, hint: 'Правила и доступ' },
+  { to: '/settings', labelKey: 'nav.settings', icon: Settings },
 ]
 
-const alertsCount = computed(() => store.alerts.length)
+const alertsCount = computed(() => live.alertsCount)
+const chatsCount = computed(() => live.chats.length)
 
 watch(
   () => route.fullPath,
@@ -75,15 +76,15 @@ watch(
           <Sparkles class="size-4 text-primary" />
         </span>
         <span class="flex flex-col leading-tight">
-          <span class="text-[15px] font-semibold tracking-tight">Pulse</span>
-          <span class="text-[11px] text-muted-foreground">atmosphere bot</span>
+          <span class="text-[15px] font-semibold tracking-tight">ПомогИИ</span>
+          <span class="text-[11px] text-muted-foreground">{{ t('sidebar.tagline') }}</span>
         </span>
       </RouterLink>
       <button
         type="button"
         class="md:hidden inline-flex size-8 items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-colors cursor-pointer"
         @click="ui.closeSidebar()"
-        aria-label="Закрыть меню"
+        :aria-label="t('sidebar.closeMenu')"
       >
         <X class="size-4" />
       </button>
@@ -109,7 +110,7 @@ watch(
             class="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-full bg-gradient-to-b from-primary to-accent shadow-[0_0_12px_var(--color-primary)]"
           />
           <component :is="item.icon" class="size-4 shrink-0" />
-          <span class="flex-1">{{ item.label }}</span>
+          <span class="flex-1">{{ t(item.labelKey) }}</span>
           <span
             v-if="item.to === '/alerts' && alertsCount"
             class="text-[10px] font-medium px-1.5 py-0.5 rounded-md bg-destructive/15 text-destructive"
@@ -125,22 +126,25 @@ watch(
         class="rounded-xl border border-border bg-card/60 p-3 text-xs text-muted-foreground space-y-2"
       >
         <div class="flex items-center justify-between">
-          <span class="font-medium text-foreground">Бот в работе</span>
+          <span class="font-medium text-foreground">{{ t('nav.botOnline') }}</span>
           <span class="flex items-center gap-1.5">
             <span class="relative flex size-2">
               <span
-                class="absolute inset-0 rounded-full bg-success animate-ping opacity-60"
+                :class="[
+                  'absolute inset-0 rounded-full animate-ping opacity-60',
+                  live.connected ? 'bg-success' : 'bg-warning',
+                ]"
               />
-              <span class="relative size-2 rounded-full bg-success" />
+              <span :class="['relative size-2 rounded-full', live.connected ? 'bg-success' : 'bg-warning']" />
             </span>
           </span>
         </div>
         <div class="flex items-center justify-between">
-          <span>Чатов</span>
-          <span class="text-foreground tabular">{{ store.chats.length }}</span>
+          <span>{{ t('nav.chatsCount') }}</span>
+          <span class="text-foreground tabular">{{ chatsCount }}</span>
         </div>
         <div class="flex items-center justify-between">
-          <span>Сообщений / 24ч</span>
+          <span>{{ t('nav.messages24h') }}</span>
           <span class="text-foreground tabular">3 419</span>
         </div>
       </div>

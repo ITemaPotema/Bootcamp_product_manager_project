@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Heart, Flame, AlertTriangle } from 'lucide-vue-next'
+import { useI18n } from 'vue-i18n'
 import {
   Card,
   CardContent,
@@ -11,19 +12,20 @@ import PageHeading from '@/components/PageHeading.vue'
 import TeamScoreBar from '@/components/dashboard/TeamScoreBar.vue'
 import ActivityHeatmap from '@/components/dashboard/ActivityHeatmap.vue'
 import AtmosphereChart from '@/components/dashboard/AtmosphereChart.vue'
-import { useMockStore } from '@/stores/mock'
+import { useLiveStore } from '@/stores/live'
 import { useUiStore } from '@/stores/ui'
 
-const store = useMockStore()
+const live = useLiveStore()
 const ui = useUiStore()
+const { t } = useI18n()
 </script>
 
 <template>
   <div class="space-y-6">
     <PageHeading
-      eyebrow="Team Health"
-      title="Здоровье команд"
-      description="Метрики по командам: настроение, риск выгорания, признание, активность по часам."
+      :eyebrow="t('teamHealthPage.eyebrow')"
+      :title="t('teamHealthPage.title')"
+      :description="t('teamHealthPage.description')"
     />
 
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -36,14 +38,13 @@ const ui = useUiStore()
           </span>
           <div>
             <CardTitle class="text-sm font-medium text-muted-foreground">
-              Praise radar
+              {{ t('teamHealthPage.praiseRadar') }}
             </CardTitle>
             <p class="text-2xl font-semibold tabular">14</p>
           </div>
         </CardHeader>
         <CardContent class="text-xs text-muted-foreground">
-          Сотрудников отмечены коллегами на этой неделе. Бот предлагает
-          публично поблагодарить.
+          {{ t('teamHealthPage.praiseDescription') }}
         </CardContent>
       </Card>
 
@@ -56,14 +57,13 @@ const ui = useUiStore()
           </span>
           <div>
             <CardTitle class="text-sm font-medium text-muted-foreground">
-              Burnout risk
+              {{ t('teamHealthPage.burnoutRisk') }}
             </CardTitle>
             <p class="text-2xl font-semibold tabular">3</p>
           </div>
         </CardHeader>
         <CardContent class="text-xs text-muted-foreground">
-          Человека с признаками выгорания (ночные сообщения + негативный
-          тон). Стоит запланировать 1:1.
+          {{ t('teamHealthPage.burnoutDescription') }}
         </CardContent>
       </Card>
 
@@ -76,47 +76,47 @@ const ui = useUiStore()
           </span>
           <div>
             <CardTitle class="text-sm font-medium text-muted-foreground">
-              Active conflicts
+              {{ t('teamHealthPage.activeConflicts') }}
             </CardTitle>
             <p class="text-2xl font-semibold tabular">2</p>
           </div>
         </CardHeader>
         <CardContent class="text-xs text-muted-foreground">
-          Эскалаций с разрывом тона. Бот может фасилитировать звонок.
+          {{ t('teamHealthPage.activeConflictsDescription') }}
         </CardContent>
       </Card>
     </div>
 
     <Card>
       <CardHeader>
-        <CardTitle>Sentiment по компании</CardTitle>
-        <CardDescription>30 дней. Score выше 70 — здоровая команда.</CardDescription>
+        <CardTitle>{{ t('teamHealthPage.sentimentCompany') }}</CardTitle>
+        <CardDescription>{{ t('teamHealthPage.sentimentCompanyDescription') }}</CardDescription>
       </CardHeader>
       <CardContent>
-        <AtmosphereChart :data="store.sentiment" :period="ui.period" />
+        <AtmosphereChart :data="live.sentiment" :period="ui.period" />
       </CardContent>
     </Card>
 
     <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
       <Card>
         <CardHeader>
-          <CardTitle>Atmosphere по командам</CardTitle>
-          <CardDescription>Score + индикатор риска выгорания</CardDescription>
+          <CardTitle>{{ t('teamHealthPage.atmosphereTeams') }}</CardTitle>
+          <CardDescription>{{ t('teamHealthPage.atmosphereTeamsDescription') }}</CardDescription>
         </CardHeader>
         <CardContent>
-          <TeamScoreBar :data="store.teamScores" />
+          <TeamScoreBar :data="live.teamScores" />
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader>
-          <CardTitle>Activity heatmap</CardTitle>
+          <CardTitle>{{ t('teamHealthPage.activityHeatmap') }}</CardTitle>
           <CardDescription>
-            Когда команды наиболее активны — основа для burnout-детектора
+            {{ t('teamHealthPage.activityHeatmapDescription') }}
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <ActivityHeatmap :cells="store.heatmap" />
+          <ActivityHeatmap :cells="live.heatmap" />
         </CardContent>
       </Card>
     </div>

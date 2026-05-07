@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import type { HeatmapCell } from '@/types'
 
 interface Props {
@@ -7,8 +8,9 @@ interface Props {
 }
 
 const props = defineProps<Props>()
+const { t } = useI18n()
 
-const days = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']
+const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 const hours = Array.from({ length: 24 }, (_, i) => i)
 
 const max = computed(() =>
@@ -79,7 +81,7 @@ function tone(value: number) {
       </div>
     </div>
     <div class="flex items-center gap-2 mt-3 text-[11px] text-muted-foreground">
-      <span>меньше</span>
+      <span>{{ t('common.less') }}</span>
       <span class="flex gap-0.5">
         <span
           v-for="step in [0, 0.25, 0.5, 0.75, 1]"
@@ -93,7 +95,7 @@ function tone(value: number) {
           }"
         />
       </span>
-      <span>больше</span>
+      <span>{{ t('common.more') }}</span>
     </div>
   </div>
 </template>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import {
   Card,
   CardContent,
@@ -9,19 +10,20 @@ import {
 } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
 import PageHeading from '@/components/PageHeading.vue'
 import AddRuleDialog from '@/components/settings/AddRuleDialog.vue'
-import { Plus, Lock, Sparkles, Webhook, Trash2, X } from 'lucide-vue-next'
+import { Plus, Lock, Sparkles, Webhook, Trash2 } from 'lucide-vue-next'
 
 import { useSettingsStore } from '@/stores/settings'
 import type { AiModel, SettingsRule } from '@/types'
+import { LOCALE_STORAGE_KEY, SUPPORTED_LOCALES, type SupportedLocale } from '@/i18n/locales'
+import { setAppLocale } from '@/i18n'
 
 const settings = useSettingsStore()
-
-const newWord = ref('')
 const ruleDialogOpen = ref(false)
+const { t, locale } = useI18n()
+const localeOptions = SUPPORTED_LOCALES
 
 function severityVariant(
   s: SettingsRule['severity'],
@@ -31,36 +33,34 @@ function severityVariant(
   return 'info'
 }
 
-function commitWord() {
-  const w = newWord.value.trim()
-  if (!w) return
-  settings.addNdaWord(w)
-  newWord.value = ''
-}
-
 const aiModels: { id: AiModel; label: string }[] = [
   { id: 'gpt-4o-mini', label: 'OpenAI · gpt-4o-mini' },
   { id: 'claude-3.5-haiku', label: 'Anthropic · claude-3.5-haiku' },
   { id: 'llama-3.1-70b', label: 'Meta · llama-3.1-70b' },
   { id: 'gemini-1.5-flash', label: 'Google · gemini-1.5-flash' },
 ]
+
+function setLocale(nextLocale: SupportedLocale) {
+  setAppLocale(nextLocale)
+  window.localStorage.setItem(LOCALE_STORAGE_KEY, nextLocale)
+}
 </script>
 
 <template>
   <div class="space-y-6">
     <PageHeading
-      eyebrow="Settings"
-      title="Правила и интеграции"
-      description="Настройка чувствительности бота, словарей NDA, модели и каналов уведомлений."
+      :eyebrow="t('settings.headingEyebrow')"
+      :title="t('settings.headingTitle')"
+      :description="t('settings.headingDescription')"
     >
       <template #actions>
         <Button variant="outline" size="sm">
           <Webhook class="size-4" />
-          Webhook
+          {{ t('settings.webhook') }}
         </Button>
         <Button size="sm" @click="ruleDialogOpen = true">
           <Plus class="size-4" />
-          Новое правило
+          {{ t('settings.newRule') }}
         </Button>
       </template>
     </PageHeading>
@@ -70,10 +70,10 @@ const aiModels: { id: AiModel; label: string }[] = [
         <CardHeader>
           <CardTitle class="flex items-center gap-2">
             <Lock class="size-4 text-primary" />
-            NDA словарь
+            {{ t('settings.ndaTitle') }}
           </CardTitle>
           <CardDescription>
-            {{ settings.ndaDict.length }} слов и фраз. Бот удаляет такие сообщения и пишет менеджеру.
+            {{ t('settings.ndaDescription', { count: settings.ndaDict.length }) }}
           </CardDescription>
         </CardHeader>
         <CardContent class="space-y-3">
@@ -81,45 +81,17 @@ const aiModels: { id: AiModel; label: string }[] = [
             <span
               v-for="word in settings.ndaDict"
               :key="word"
-              class="group inline-flex items-center gap-1 rounded-full border border-border bg-card/40 pl-2.5 pr-1 py-0.5 text-xs"
+              class="inline-flex items-center gap-1 rounded-full border border-border bg-card/40 px-2.5 py-0.5 text-xs"
             >
               <span class="text-foreground">{{ word }}</span>
-              <button
-                type="button"
-                class="size-4 rounded-full inline-flex items-center justify-center text-muted-foreground hover:bg-destructive/20 hover:text-destructive transition-colors cursor-pointer"
-                @click="settings.removeNdaWord(word)"
-                :title="`Убрать «${word}» из словаря`"
-              >
-                <X class="size-3" />
-              </button>
             </span>
             <span
               v-if="settings.ndaDict.length === 0"
               class="text-xs text-muted-foreground"
             >
-              Пусто. Добавьте первое слово ниже.
+              -
             </span>
           </div>
-
-          <form
-            class="flex items-center gap-2"
-            @submit.prevent="commitWord"
-          >
-            <Input
-              v-model="newWord"
-              placeholder="+ добавить слово или фразу"
-              class="h-9 text-xs"
-              autocomplete="off"
-            />
-            <Button
-              type="submit"
-              size="sm"
-              variant="outline"
-              :disabled="!newWord.trim()"
-            >
-              Add
-            </Button>
-          </form>
         </CardContent>
       </Card>
 
@@ -127,9 +99,9 @@ const aiModels: { id: AiModel; label: string }[] = [
         <CardHeader>
           <CardTitle class="flex items-center gap-2">
             <Sparkles class="size-4 text-accent" />
-            AI-модель
+            {{ t('settings.aiTitle') }}
           </CardTitle>
-          <CardDescription>Используется для классификации тона и саммари.</CardDescription>
+          <CardDescription>{{ t('settings.aiDescription') }}</CardDescription>
         </CardHeader>
         <CardContent class="space-y-3 text-sm">
           <Select :modelValue="settings.aiModel" @update:modelValue="settings.setAiModel($event as AiModel)">
@@ -138,11 +110,11 @@ const aiModels: { id: AiModel; label: string }[] = [
             </option>
           </Select>
           <div class="flex items-center justify-between text-xs">
-            <span class="text-muted-foreground">Latency</span>
+            <span class="text-muted-foreground">{{ t('settings.latency') }}</span>
             <span class="tabular text-success">340ms</span>
           </div>
           <div class="flex items-center justify-between text-xs">
-            <span class="text-muted-foreground">Стоимость / 1k msg</span>
+            <span class="text-muted-foreground">{{ t('settings.costPer1k') }}</span>
             <span class="tabular">$0.18</span>
           </div>
         </CardContent>
@@ -150,8 +122,23 @@ const aiModels: { id: AiModel; label: string }[] = [
 
       <Card>
         <CardHeader>
-          <CardTitle>Каналы уведомлений</CardTitle>
-          <CardDescription>Куда бот пишет менеджеру.</CardDescription>
+          <CardTitle>{{ t('settings.languageTitle') }}</CardTitle>
+          <CardDescription>{{ t('settings.languageDescription') }}</CardDescription>
+        </CardHeader>
+        <CardContent class="space-y-2 text-sm">
+          <label class="text-xs text-muted-foreground">{{ t('settings.languageLabel') }}</label>
+          <Select :modelValue="locale" @update:modelValue="setLocale($event as SupportedLocale)">
+            <option v-for="item in localeOptions" :key="item.code" :value="item.code">
+              {{ item.label }}
+            </option>
+          </Select>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{{ t('settings.channelsTitle') }}</CardTitle>
+          <CardDescription>{{ t('settings.channelsDescription') }}</CardDescription>
         </CardHeader>
         <CardContent class="space-y-2 text-sm">
           <button
@@ -165,7 +152,7 @@ const aiModels: { id: AiModel; label: string }[] = [
               {{ channel.label }}
             </span>
             <Badge :variant="channel.enabled ? 'success' : 'muted'">
-              {{ channel.enabled ? 'on' : 'off' }}
+              {{ channel.enabled ? t('settings.on') : t('settings.off') }}
             </Badge>
           </button>
         </CardContent>
@@ -176,16 +163,14 @@ const aiModels: { id: AiModel; label: string }[] = [
       <CardHeader>
         <div class="flex items-end justify-between gap-3">
           <div>
-            <CardTitle>Правила</CardTitle>
+            <CardTitle>{{ t('settings.rulesTitle') }}</CardTitle>
             <CardDescription>
-              Каждое правило можно включать/выключать и удалять. Сейчас активно
-              <span class="text-foreground tabular">{{ settings.enabledRulesCount }}</span>
-              из {{ settings.rules.length }}.
+              {{ t('settings.rulesDescription', { enabled: settings.enabledRulesCount, total: settings.rules.length }) }}
             </CardDescription>
           </div>
           <Button size="sm" variant="outline" @click="ruleDialogOpen = true">
             <Plus class="size-4" />
-            Добавить
+            {{ t('settings.add') }}
           </Button>
         </div>
       </CardHeader>
@@ -231,7 +216,7 @@ const aiModels: { id: AiModel; label: string }[] = [
               size="icon"
               class="text-muted-foreground hover:text-destructive"
               @click="settings.deleteRule(rule.id)"
-              :title="`Удалить правило «${rule.label}»`"
+              :title="t('settings.removeRuleTitle', { label: rule.label })"
             >
               <Trash2 class="size-4" />
             </Button>
@@ -240,7 +225,7 @@ const aiModels: { id: AiModel; label: string }[] = [
             v-if="settings.rules.length === 0"
             class="py-8 text-center text-sm text-muted-foreground"
           >
-            Правил пока нет. Создайте первое, чтобы бот начал работать.
+            {{ t('settings.noRules') }}
           </li>
         </ul>
       </CardContent>

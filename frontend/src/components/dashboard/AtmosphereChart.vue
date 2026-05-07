@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import {
   VisXYContainer,
   VisArea,
@@ -19,6 +20,7 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), {
   period: '30d',
 })
+const { t, locale } = useI18n()
 
 interface Datum {
   index: number
@@ -51,9 +53,9 @@ const xTickFormat = (i: number) => {
     return `${String(date.getHours()).padStart(2, '0')}:00`
   }
   if (props.period === '90d') {
-    return date.toLocaleDateString('ru-RU', { day: '2-digit', month: 'short' })
+    return date.toLocaleDateString(locale.value, { day: '2-digit', month: 'short' })
   }
-  return date.toLocaleDateString('ru-RU', { day: '2-digit', month: 'short' })
+  return date.toLocaleDateString(locale.value, { day: '2-digit', month: 'short' })
 }
 
 const xTickCount = computed(() => {
@@ -69,13 +71,13 @@ const tooltipTemplate = (d: Datum) => {
   const dt = new Date(d.date)
   const date =
     props.period === '24h'
-      ? dt.toLocaleString('ru-RU', {
+      ? dt.toLocaleString(locale.value, {
           day: '2-digit',
           month: 'short',
           hour: '2-digit',
           minute: '2-digit',
         })
-      : dt.toLocaleDateString('ru-RU', {
+      : dt.toLocaleDateString(locale.value, {
           day: '2-digit',
           month: 'short',
           year: 'numeric',
@@ -83,8 +85,8 @@ const tooltipTemplate = (d: Datum) => {
   return `
     <div class="vis-tooltip-card">
       <div class="vis-tooltip-date">${date}</div>
-      <div class="vis-tooltip-row"><span class="dot" style="background:var(--color-chart-3)"></span>Позитив <b>${d.positive}%</b></div>
-      <div class="vis-tooltip-row"><span class="dot" style="background:var(--color-chart-5)"></span>Негатив <b>${Math.abs(d.negative)}%</b></div>
+      <div class="vis-tooltip-row"><span class="dot" style="background:var(--color-chart-3)"></span>${t('chart.positive')} <b>${d.positive}%</b></div>
+      <div class="vis-tooltip-row"><span class="dot" style="background:var(--color-chart-5)"></span>${t('chart.negative')} <b>${Math.abs(d.negative)}%</b></div>
       <div class="vis-tooltip-row"><span class="dot" style="background:var(--color-chart-1)"></span>Score <b>${d.score}</b></div>
     </div>
   `

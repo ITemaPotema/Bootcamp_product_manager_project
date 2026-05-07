@@ -3,15 +3,14 @@ import { computed, ref } from 'vue'
 import type { AiModel, SettingsChannel, SettingsRule, SettingsRuleType } from '@/types'
 import { randId } from '@/lib/random'
 
-const DEFAULT_NDA = [
-  'internal roadmap',
-  'codename',
-  'salary band',
-  'partner X',
-  'Q3 launch',
-  'pre-IPO',
-  'M&A',
-  'unreleased',
+export const BOT_NDA_DEFAULTS = [
+  'nda',
+  'confidential',
+  'roadmap',
+  'salary',
+  'token',
+  'secret',
+  'кфд',
 ]
 
 const DEFAULT_RULES: SettingsRule[] = [
@@ -53,14 +52,14 @@ const DEFAULT_RULES: SettingsRule[] = [
 ]
 
 const DEFAULT_CHANNELS: SettingsChannel[] = [
-  { id: 'tg', label: 'Telegram · @pulse_alerts', enabled: true },
+  { id: 'tg', label: 'Telegram · @pomogii_alerts', enabled: true },
   { id: 'email', label: 'Email digest (понедельник 09:00)', enabled: true },
   { id: 'slack', label: 'Slack workspace', enabled: false },
   { id: 'webhook', label: 'Custom webhook', enabled: false },
 ]
 
 export const useSettingsStore = defineStore('settings', () => {
-  const ndaDict = ref<string[]>([...DEFAULT_NDA])
+  const ndaDict = ref<string[]>([...BOT_NDA_DEFAULTS])
   const rules = ref<SettingsRule[]>(DEFAULT_RULES.map((r) => ({ ...r })))
   const channels = ref<SettingsChannel[]>(DEFAULT_CHANNELS.map((c) => ({ ...c })))
   const aiModel = ref<AiModel>('gpt-4o-mini')
@@ -68,17 +67,6 @@ export const useSettingsStore = defineStore('settings', () => {
   const enabledRulesCount = computed(
     () => rules.value.filter((r) => r.enabled).length,
   )
-
-  function addNdaWord(word: string) {
-    const trimmed = word.trim()
-    if (!trimmed) return
-    if (ndaDict.value.includes(trimmed)) return
-    ndaDict.value.push(trimmed)
-  }
-
-  function removeNdaWord(word: string) {
-    ndaDict.value = ndaDict.value.filter((w) => w !== word)
-  }
 
   function toggleRule(id: string) {
     const rule = rules.value.find((r) => r.id === id)
@@ -127,8 +115,6 @@ export const useSettingsStore = defineStore('settings', () => {
     channels,
     aiModel,
     enabledRulesCount,
-    addNdaWord,
-    removeNdaWord,
     toggleRule,
     addRule,
     deleteRule,

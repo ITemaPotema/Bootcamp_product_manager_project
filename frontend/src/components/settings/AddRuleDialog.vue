@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { reactive, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 import {
   Dialog,
@@ -20,6 +21,7 @@ import type { SettingsRule, SettingsRuleType } from '@/types'
 
 const open = defineModel<boolean>('open', { default: false })
 const settings = useSettingsStore()
+const { t } = useI18n()
 
 interface FormState {
   label: string
@@ -38,12 +40,12 @@ const error = ref<string | null>(null)
 
 const types: { id: SettingsRuleType; label: string }[] = [
   { id: 'NDA', label: 'NDA' },
-  { id: 'Secrets', label: 'Секреты' },
-  { id: 'Burnout', label: 'Выгорание' },
-  { id: 'Conflict', label: 'Конфликты' },
-  { id: 'Toxic', label: 'Токсичность' },
-  { id: 'Praise', label: 'Похвала' },
-  { id: 'Decision', label: 'Решения' },
+  { id: 'Secrets', label: 'donut.secretLeak' },
+  { id: 'Burnout', label: 'donut.burnout' },
+  { id: 'Conflict', label: 'donut.conflict' },
+  { id: 'Toxic', label: 'donut.toxic' },
+  { id: 'Praise', label: 'donut.praise' },
+  { id: 'Decision', label: 'donut.decision' },
   { id: 'Digest', label: 'Digest' },
 ]
 
@@ -64,7 +66,7 @@ watch(open, (v) => {
 function submit() {
   const trimmed = form.label.trim()
   if (!trimmed) {
-    error.value = 'Опишите, что делает правило'
+    error.value = t('ruleDialog.errorRequired')
     return
   }
   settings.addRule({
@@ -80,34 +82,34 @@ function submit() {
   <Dialog v-model:open="open">
     <DialogContent>
       <DialogHeader class="pr-8">
-        <DialogTitle>Новое правило</DialogTitle>
+        <DialogTitle>{{ t('ruleDialog.title') }}</DialogTitle>
         <DialogDescription>
-          Бот будет применять это правило ко всем подключённым чатам
+          {{ t('ruleDialog.description') }}
         </DialogDescription>
       </DialogHeader>
 
       <form class="grid gap-4" @submit.prevent="submit">
         <div class="space-y-1.5">
-          <Label for="rule-label">Что делает правило</Label>
+          <Label for="rule-label">{{ t('ruleDialog.label') }}</Label>
           <Input
             id="rule-label"
             v-model="form.label"
-            placeholder="Например: алертить про упоминания M&A"
+            :placeholder="t('ruleDialog.placeholder')"
             autocomplete="off"
           />
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div class="space-y-1.5">
-            <Label for="rule-type">Категория</Label>
+            <Label for="rule-type">{{ t('ruleDialog.category') }}</Label>
             <Select id="rule-type" v-model="form.type">
-              <option v-for="t in types" :key="t.id" :value="t.id">
-                {{ t.label }}
+              <option v-for="typeOption in types" :key="typeOption.id" :value="typeOption.id">
+                {{ typeOption.label === 'NDA' || typeOption.label === 'Digest' ? typeOption.label : t(typeOption.label) }}
               </option>
             </Select>
           </div>
           <div class="space-y-1.5">
-            <Label for="rule-severity">Severity</Label>
+            <Label for="rule-severity">{{ t('ruleDialog.severity') }}</Label>
             <Select id="rule-severity" v-model="form.severity">
               <option v-for="s in severities" :key="s" :value="s">
                 {{ s }}
@@ -122,9 +124,9 @@ function submit() {
           <DialogClose
             class="inline-flex items-center justify-center rounded-md border border-border bg-card/40 px-4 h-9 text-sm hover:bg-card transition-colors"
           >
-            Отмена
+            {{ t('common.cancel') }}
           </DialogClose>
-          <Button type="submit" size="sm">Создать правило</Button>
+          <Button type="submit" size="sm">{{ t('ruleDialog.create') }}</Button>
         </DialogFooter>
       </form>
     </DialogContent>

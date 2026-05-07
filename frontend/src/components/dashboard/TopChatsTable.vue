@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import {
   Table,
   TableBody,
@@ -12,6 +13,7 @@ import { ArrowUpRight, ArrowDownRight } from 'lucide-vue-next'
 import type { ChatRow } from '@/types'
 
 defineProps<{ rows: ChatRow[] }>()
+const { t } = useI18n()
 
 function scoreVariant(score: number): 'success' | 'warning' | 'danger' {
   if (score >= 80) return 'success'
@@ -24,12 +26,12 @@ function scoreVariant(score: number): 'success' | 'warning' | 'danger' {
   <Table>
     <TableHeader>
       <TableRow>
-        <TableHead>Чат</TableHead>
-        <TableHead class="hidden md:table-cell">Команда</TableHead>
-        <TableHead class="text-right">Atmosphere</TableHead>
-        <TableHead class="text-right">Алерты</TableHead>
-        <TableHead class="text-right hidden md:table-cell">Активность</TableHead>
-        <TableHead class="text-right">Тренд</TableHead>
+        <TableHead>{{ t('table.chat') }}</TableHead>
+        <TableHead class="hidden md:table-cell">{{ t('table.team') }}</TableHead>
+        <TableHead class="text-right">{{ t('table.atmosphere') }}</TableHead>
+        <TableHead class="text-right">{{ t('table.alerts') }}</TableHead>
+        <TableHead class="text-right hidden md:table-cell">{{ t('table.activity') }}</TableHead>
+        <TableHead class="text-right">{{ t('table.trend') }}</TableHead>
       </TableRow>
     </TableHeader>
     <TableBody>

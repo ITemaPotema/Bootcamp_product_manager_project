@@ -1,9 +1,21 @@
 <script setup lang="ts">
+import { onBeforeUnmount, onMounted } from 'vue'
 import { RouterView } from 'vue-router'
 import AppSidebar from './AppSidebar.vue'
 import AppHeader from './AppHeader.vue'
 import LoginDialog from '@/components/auth/LoginDialog.vue'
 import { TooltipProvider } from '@/components/ui/tooltip'
+import { useLiveStore } from '@/stores/live'
+
+const live = useLiveStore()
+
+onMounted(() => {
+  live.start()
+})
+
+onBeforeUnmount(() => {
+  live.stop()
+})
 </script>
 
 <template>

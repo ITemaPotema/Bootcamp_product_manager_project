@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { Sparkles } from 'lucide-vue-next'
 
 import {
@@ -17,6 +18,7 @@ import { Label } from '@/components/ui/label'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
+const { t } = useI18n()
 
 const isOpen = computed(() => !auth.isAuthenticated)
 const form = reactive({ name: '' })
@@ -35,7 +37,7 @@ watch(
 function submit() {
   const trimmed = form.name.trim()
   if (trimmed.length < 2) {
-    error.value = 'Минимум 2 символа'
+    error.value = t('login.minChars')
     return
   }
   auth.login(trimmed)
@@ -57,20 +59,20 @@ function submit() {
           <Sparkles class="size-4 text-primary" />
         </span>
         <div class="flex-1 min-w-0">
-          <DialogTitle>Welcome to ПомогИИ</DialogTitle>
+          <DialogTitle>{{ t('login.welcome') }}</DialogTitle>
           <DialogDescription>
-            Введите имя
+            {{ t('login.enterName') }}
           </DialogDescription>
         </div>
       </DialogHeader>
 
       <form class="grid gap-4" @submit.prevent="submit">
         <div class="space-y-1.5">
-          <Label for="login-name">Имя</Label>
+          <Label for="login-name">{{ t('login.nameLabel') }}</Label>
           <Input
             id="login-name"
             v-model="form.name"
-            placeholder="Например, Ольга Морозова"
+            :placeholder="t('login.namePlaceholder')"
             autocomplete="off"
             autofocus
           />
@@ -80,12 +82,12 @@ function submit() {
         <div
           class="rounded-lg border border-border bg-secondary/30 p-3 text-xs text-muted-foreground"
         >
-          MVP-демо — пароль не нужен. Имя живёт в памяти и сбрасывается при F5.
+          {{ t('login.demoHint') }}
         </div>
 
         <DialogFooter class="pt-1">
           <Button type="submit" class="w-full" size="sm">
-            Войти в ПомогИИ
+            {{ t('login.signIn') }}
           </Button>
         </DialogFooter>
       </form>

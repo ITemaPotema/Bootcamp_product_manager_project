@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { VisSingleContainer, VisDonut } from '@unovis/vue'
 import type { AlertBreakdownItem, AlertType } from '@/types'
 
@@ -8,15 +9,16 @@ interface Props {
 }
 
 const props = defineProps<Props>()
+const { t } = useI18n()
 
-const labels: Record<AlertType, string> = {
+const labelKeys: Record<AlertType, string> = {
   nda_leak: 'NDA',
-  secret_leak: 'Секреты',
-  toxic: 'Токсичность',
-  conflict: 'Конфликт',
-  burnout: 'Выгорание',
-  praise: 'Похвала',
-  decision: 'Решения',
+  secret_leak: 'donut.secretLeak',
+  toxic: 'donut.toxic',
+  conflict: 'donut.conflict',
+  burnout: 'donut.burnout',
+  praise: 'donut.praise',
+  decision: 'donut.decision',
 }
 
 const colors: Record<AlertType, string> = {
@@ -51,7 +53,7 @@ const palette = computed(() => series.value.map((d) => colors[d.type]))
         :padAngle="0.025"
         :cornerRadius="6"
         :centralLabel="String(total)"
-        :centralSubLabel="'Инцидентов'"
+        :centralSubLabel="t('donut.incidents')"
       />
     </VisSingleContainer>
 
@@ -65,7 +67,7 @@ const palette = computed(() => series.value.map((d) => colors[d.type]))
           class="size-2 rounded-full"
           :style="{ background: colors[d.type] }"
         />
-        <span class="flex-1 truncate">{{ labels[d.type] }}</span>
+        <span class="flex-1 truncate">{{ labelKeys[d.type] === 'NDA' ? 'NDA' : t(labelKeys[d.type]) }}</span>
         <span class="text-foreground tabular">{{ d.count }}</span>
       </div>
     </div>

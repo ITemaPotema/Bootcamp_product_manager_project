@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 import {
   Dialog,
@@ -21,6 +22,7 @@ import type { ChatType, NewChatPayload } from '@/types'
 
 const open = defineModel<boolean>('open', { default: false })
 const store = useMockStore()
+const { t } = useI18n()
 
 interface FormState {
   type: ChatType
@@ -60,13 +62,13 @@ watch(open, (v) => {
 function handleSubmit() {
   const trimmedName = form.name.trim()
   if (!trimmedName) {
-    error.value = 'Укажите название чата'
+    error.value = t('chatDialog.errorName')
     return
   }
 
   const team = isCustomTeam.value ? form.customTeam.trim() : form.team
   if (!team) {
-    error.value = 'Укажите команду'
+    error.value = t('chatDialog.errorTeam')
     return
   }
 
@@ -103,9 +105,9 @@ function handleSubmit() {
           </svg>
         </span>
         <div class="flex-1 min-w-0">
-          <DialogTitle>Подключить Telegram-чат</DialogTitle>
+          <DialogTitle>{{ t('chatDialog.title') }}</DialogTitle>
           <DialogDescription>
-            Бот Pulse будет следить за атмосферой и инцидентами в этом чате
+            {{ t('chatDialog.description') }}
           </DialogDescription>
         </div>
       </DialogHeader>
@@ -113,15 +115,15 @@ function handleSubmit() {
       <form class="grid gap-4" @submit.prevent="handleSubmit">
         <div class="grid grid-cols-2 gap-3">
           <div class="space-y-1.5">
-            <Label for="chat-type">Тип</Label>
+            <Label for="chat-type">{{ t('chatDialog.type') }}</Label>
             <Select id="chat-type" v-model="form.type">
-              <option value="supergroup">Супергруппа</option>
-              <option value="group">Группа</option>
-              <option value="channel">Канал</option>
+              <option value="supergroup">{{ t('chatDialog.supergroup') }}</option>
+              <option value="group">{{ t('chatDialog.group') }}</option>
+              <option value="channel">{{ t('chatDialog.channel') }}</option>
             </Select>
           </div>
           <div class="space-y-1.5">
-            <Label for="chat-members">Участников</Label>
+            <Label for="chat-members">{{ t('chatDialog.members') }}</Label>
             <Input
               id="chat-members"
               type="number"
@@ -132,7 +134,7 @@ function handleSubmit() {
         </div>
 
         <div class="space-y-1.5">
-          <Label for="chat-name">Название</Label>
+          <Label for="chat-name">{{ t('chatDialog.name') }}</Label>
           <Input
             id="chat-name"
             v-model="form.name"
@@ -142,7 +144,7 @@ function handleSubmit() {
         </div>
 
         <div class="space-y-1.5">
-          <Label for="chat-username">@username (необязательно)</Label>
+          <Label for="chat-username">{{ t('chatDialog.username') }}</Label>
           <div class="relative">
             <span
               class="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground"
@@ -160,17 +162,17 @@ function handleSubmit() {
         </div>
 
         <div class="space-y-1.5">
-          <Label for="chat-team">Команда</Label>
+          <Label for="chat-team">{{ t('chatDialog.team') }}</Label>
           <Select id="chat-team" v-model="form.team">
             <option v-for="t in teamOptions" :key="t" :value="t">
               {{ t }}
             </option>
-            <option value="__custom__">+ Новая команда…</option>
+            <option value="__custom__">{{ t('chatDialog.newTeam') }}</option>
           </Select>
           <Input
             v-if="isCustomTeam"
             v-model="form.customTeam"
-            placeholder="Название новой команды"
+            :placeholder="t('chatDialog.newTeamPlaceholder')"
             class="mt-2"
           />
         </div>
@@ -180,9 +182,9 @@ function handleSubmit() {
         >
           <span class="mt-0.5 size-1.5 rounded-full bg-[#229ED9] shrink-0" />
           <span>
-            После сохранения добавьте
-            <span class="text-foreground font-medium">@PulseBot</span>
-            в чат и выдайте права администратора, чтобы бот мог удалять NDA-сообщения.
+            {{ t('chatDialog.afterSavePrefix') }}
+            <span class="text-foreground font-medium">@PomogIIBot</span>
+            {{ t('chatDialog.afterSaveSuffix') }}
           </span>
         </div>
 
@@ -192,9 +194,9 @@ function handleSubmit() {
           <DialogClose
             class="inline-flex items-center justify-center rounded-md border border-border bg-card/40 px-4 h-9 text-sm hover:bg-card transition-colors"
           >
-            Отмена
+            {{ t('common.cancel') }}
           </DialogClose>
-          <Button type="submit" size="sm">Подключить</Button>
+          <Button type="submit" size="sm">{{ t('chatDialog.connect') }}</Button>
         </DialogFooter>
       </form>
     </DialogContent>

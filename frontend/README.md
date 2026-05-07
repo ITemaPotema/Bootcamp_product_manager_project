@@ -1,4 +1,4 @@
-# Pulse — Atmosphere Bot Frontend
+# ПомогИИ — Atmosphere Bot Frontend
 
 MVP-дашборд для AI-бота, который следит за атмосферой в корпоративных чатах:
 ловит NDA-утечки, конфликты, выгорание, отмечает позитивные события и
@@ -70,4 +70,4 @@ src/
 - TG-бот: aiogram 3 / grammY — слушает апдейты и пушит события.
 - AI-слой: LLM для саммари + правила/regex для NDA + лёгкая sentiment-модель.
 - Дополнительные фичи: burnout detector, action items extractor, weekly digest,
-  anonymous mood pulse, praise radar.
+  anonymous mood check, praise radar.
