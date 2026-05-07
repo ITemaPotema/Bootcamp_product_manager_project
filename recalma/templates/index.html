@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ПомогИИте | Умный дашборд для управления командой</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        border: "oklch(1 0 0 / 8%)",
+                        background: "oklch(0.145 0 0)",
+                        foreground: "oklch(0.985 0 0)",
+                        primary: {
+                            DEFAULT: "oklch(0.78 0.16 200)",
+                            foreground: "oklch(0.12 0.02 250)",
+                        },
+                        muted: {
+                            DEFAULT: "oklch(0.24 0.005 270)",
+                            foreground: "oklch(0.65 0.01 270)",
+                        },
+                        accent: "oklch(0.7 0.18 290)",
+                        card: "oklch(0.18 0.005 270)",
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { 
+            background: oklch(0.145 0 0);
+            color: oklch(0.985 0 0);
+            overflow-x: hidden;
+        }
+        
+        * { border-color: oklch(1 0 0 / 8%); }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: -1;
+            background:
+              radial-gradient(circle at 10% -10%, oklch(0.78 0.16 200 / 10%), transparent 40%),
+              radial-gradient(circle at 90% 10%, oklch(0.7 0.18 290 / 8%), transparent 40%),
+              radial-gradient(circle at 50% 90%, oklch(0.74 0.16 155 / 5%), transparent 40%);
+        }
+
+        .card-shadow { 
+            box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.5);
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <nav class="sticky top-0 z-50 w-full border-b bg-[oklch(0.145_0_0_/_0.8)] backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-center sm:justify-start">
+            <div class="flex items-center gap-2">
+                <i data-lucide="bot" class="w-6 h-6 text-primary"></i>
+                <span class="font-bold text-xl tracking-tight">ПомогИИ<span class="text-zinc-500 font-medium">те</span></span>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <section class="relative pt-12 pb-16 px-4 sm:px-6 flex flex-col items-center text-center">
+            <div class="inline-flex items-center rounded-full border border-primary/20 px-3 py-1 text-[10px] sm:text-xs font-medium bg-primary/5 text-primary mb-6 animate-pulse">
+                New: ИИ-аналитика чатов 1.0
+            </div>
+            
+            <h1 class="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight mb-6 max-w-3xl leading-[1.1]">
+                Управляйте продуктом, а не <span class="text-muted-foreground/60">хаосом в чатах</span>
+            </h1>
+            
+            <p class="text-base sm:text-lg md:text-xl text-muted-foreground max-w-2xl leading-relaxed">
+                Профессиональный дашборд для PM и Team Lead. Анализ атмосферы, алерты и трекинг KPI в реальном времени.
+            </p>
+        </section>
+
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                
+                <div class="md:col-span-2 rounded-2xl border bg-card/50 p-6 sm:p-8 card-shadow backdrop-blur-sm">
+                    <div class="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center mb-4">
+                        <i data-lucide="bar-chart-2" class="w-6 h-6 text-primary"></i>
+                    </div>
+                    <h3 class="text-xl sm:text-2xl font-bold mb-3">Анализ коммуникаций</h3>
+                    <p class="text-muted-foreground text-sm sm:text-base">
+                        Система автоматически выявляет «бутылочное горлышко» в процессах до того, как это станет проблемой.
+                    </p>
+                </div>
+
+                <div class="rounded-2xl border bg-card/50 p-6 sm:p-8 card-shadow backdrop-blur-sm">
+                    <div class="w-12 h-12 rounded-lg bg-accent/10 flex items-center justify-center mb-4">
+                        <i data-lucide="shield-check" class="w-6 h-6 text-accent"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Team Health</h3>
+                    <p class="text-muted-foreground text-sm">
+                        График атмосферы коллектива на базе ИИ.
+                    </p>
+                </div>
+
+                <div class="rounded-2xl border bg-card/50 p-6 sm:p-8 card-shadow backdrop-blur-sm">
+                    <div class="w-12 h-12 rounded-lg bg-orange-500/10 flex items-center justify-center mb-4">
+                        <i data-lucide="zap" class="w-6 h-6 text-orange-400"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Smart Alerts</h3>
+                    <p class="text-muted-foreground text-sm">
+                        Мгновенные уведомления об аномалиях.
+                    </p>
+                </div>
+
+                <div class="md:col-span-2 rounded-2xl border bg-card/50 p-6 sm:p-8 card-shadow backdrop-blur-sm">
+                    <div class="w-12 h-12 rounded-lg bg-emerald-500/10 flex items-center justify-center mb-4">
+                        <i data-lucide="layout-dashboard" class="w-6 h-6 text-emerald-400"></i>
+                    </div>
+                    <h3 class="text-xl sm:text-2xl font-bold mb-3">Персонализированные KPI</h3>
+                    <p class="text-muted-foreground text-sm sm:text-base">
+                        Настраивайте метрики под свою команду и следите за прогрессом на интерактивной тепловой карте.
+                    </p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="border-t py-10 mt-12 bg-black/20">
+        <div class="max-w-7xl mx-auto px-6 flex flex-col items-center gap-6 text-muted-foreground text-sm">
+            <div class="flex items-center gap-2 font-semibold text-foreground">
+                <i data-lucide="bot" class="w-4 h-4 text-primary"></i>
+                ПомогИИ<span class="text-zinc-500 font-medium text-xs">те</span>
+            </div>
+            <p class="text-center">© 2026 ПомогИИ. Все права защищены.</p>
+        </div>
+    </footer>
+
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>
